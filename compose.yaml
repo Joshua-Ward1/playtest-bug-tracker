@@ -16,6 +16,9 @@ services:
   api:
     build: .
     environment:
+      PLAYTEST_DEMO: ${PLAYTEST_DEMO:-0}
+      LOCAL_HTTP: "1"
+      IDENTITY_KEY: ${IDENTITY_KEY:-}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
       DATABASE_URL: postgresql+psycopg://playtest:${POSTGRES_PASSWORD}@db:5432/playtest
     ports:
