@@ -50,4 +50,6 @@ def create_app(config=Config):
         db.session.execute(text("SELECT 1"))
         return jsonify(status="ok")
 
+    from .auth import auth
+    app.register_blueprint(auth)
     return app
