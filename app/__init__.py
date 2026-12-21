@@ -36,6 +36,18 @@ def create_app(config_name=None):
     def http_error(exc):
         return error(exc.code, exc.description)
 
+    @app.get("/")
+    def workspace():
+        return app.send_static_file("index.html")
+
+    @app.after_request
+    def protect(response):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.get("/health")
     def health():
         db.session.execute(text("SELECT 1"))

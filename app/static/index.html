@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playtest · Bug Tracker</title>
+<link rel="stylesheet" href="/static/app.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar"><strong><span class="mark">✳</span> Playtest <small>Bug Tracker</small></strong><button id="logout" hidden>Sign out</button></div></header>
+<main class="wrap">
+<section id="intro">
+<div class="pitch"><b>GAME QA / FIELD NOTES</b><h1>Catch a bug.<br>Pin down <em>why.</em></h1>
+<p>Record the build, the steps and what went wrong. Refine the report on your next run, then copy it for your team.</p>
+<div class="sample"><b>EXAMPLE REPORT</b><h3>Pause menu freezes during loading</h3><code>Build 0.4.2</code><p>Start a new level. Press pause before the loading bar reaches halfway.</p></div></div>
+<form id="auth" class="panel"><h2 id="authTitle">Sign in</h2>
+<label>Email<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+<p id="hint">Use at least 12 characters.</p>
+<button class="primary" id="submitAuth">Sign in</button>
+<button type="button" id="toggle">Create an account</button></form>
+</section>
+<section id="desk" hidden>
+<div class="bar"><div><b id="count"></b><h2>My reports</h2></div><button class="primary" id="add">+ New report</button></div>
+<div id="rows"></div>
+<div class="bar" id="pager"><button id="prev">Previous</button><span id="position"></span><button id="next">Next</button></div>
+</section>
+<p id="notice" role="status"></p>
+</main>
+<dialog id="editor">
+<form id="report">
+<div class="bar"><h2 id="heading">New report</h2><button type="button" id="close" aria-label="Close">✕</button></div>
+<label>Title<input name="title" required maxlength="150" placeholder="What went wrong?"></label>
+<label>Game / build<input name="build" required maxlength="80" placeholder="Game name · v0.4.2"></label>
+<label>Steps to reproduce<textarea name="steps" required maxlength="4000" rows="4"></textarea></label>
+<label>Expected result<textarea name="expected" required maxlength="2000"></textarea></label>
+<label>Actual result<textarea name="actual" required maxlength="2000"></textarea></label>
+<p role="alert" id="problem"></p>
+<div class="bar"><button type="button" id="remove">Delete</button><button type="button" id="copy">Copy report</button><button class="primary">Save report</button></div>
+</form></dialog>
+</body></html>

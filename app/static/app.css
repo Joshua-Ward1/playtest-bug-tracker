@@ -1,0 +1,41 @@
+:root{color-scheme:dark;--acid:#c2fa78;--line:#353b42;--soft:#aab4bf;--card:#191e24}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#f4f6f7;background:#101317;font:16px/1.5 system-ui,sans-serif}
+.wrap{width:min(1080px,90%);margin:auto}
+header{border-bottom:1px solid var(--line);padding:20px 0}
+strong{font-size:21px;letter-spacing:-.6px}
+small{font-weight:450;color:var(--soft);font-size:15px;margin-left:6px}
+.mark{color:var(--acid);font-size:26px;vertical-align:middle}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#intro{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:9%;padding:9vh 0 2vh}
+h1{font-size:clamp(42px,5.5vw,76px);line-height:1.03;letter-spacing:-.06em;margin:20px 0}
+em,b,code{color:var(--acid);font-style:normal}
+b,code,#position{font:600 12px ui-monospace,monospace;letter-spacing:.08em}
+p{color:var(--soft);max-width:47ch}
+.sample,.panel,dialog,.row{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.sample{padding:18px 22px;margin-top:32px;border-left:3px solid var(--acid)}
+.sample b{color:var(--soft)}
+.sample p,#hint{font-size:14px;margin:8px 0}
+h3{margin:6px 0}
+.panel,dialog{padding:clamp(20px,4vw,40px)}
+h2{font-size:30px;letter-spacing:-1px;margin:0}
+label{display:block;font-size:14px;font-weight:600;margin-top:18px}
+input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:11px 15px;background:#11151a}
+input,textarea{display:block;width:100%;margin-top:6px;font-size:16px;font-weight:400;resize:vertical}
+:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+button{cursor:pointer;font-weight:600;font-size:14px}
+button:hover{border-color:var(--acid)}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--acid);color:#15200c}
+#auth button{width:100%;margin-top:14px}
+#toggle{background:transparent}
+#desk{padding-top:7vh}
+#rows{margin:24px 0}
+.row{width:100%;text-align:left;padding:20px;margin-bottom:10px;font-size:17px;overflow-wrap:anywhere}
+.row small{display:block;margin:6px 0 0;font:13px monospace;color:var(--acid)}
+dialog{color:inherit;width:min(580px,94%);max-height:92dvh}
+dialog::backdrop{background:#000a}
+#problem,#remove,#notice{color:#ffada2}
+#notice{margin:auto;text-align:center}
+@media(max-width:740px){#intro{grid-template-columns:1fr;gap:24px;padding-top:32px}.sample{display:none}button{padding:10px}small{font-size:13px}h2{font-size:24px}}
