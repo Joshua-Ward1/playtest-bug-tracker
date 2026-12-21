@@ -1,5 +1,7 @@
 # Playtest Bug Tracker
 
+[![Backend checks](https://github.com/Joshua-Ward1/playtest-bug-tracker/actions/workflows/check.yml/badge.svg)](https://github.com/Joshua-Ward1/playtest-bug-tracker/actions/workflows/check.yml)
+
 Capture reproducible game bugs in a browser. Record the build, steps, expected behavior and actual result, then copy a formatted report into your team’s issue tracker.
 
 **Browser workspace** · **Flask REST API** · **PostgreSQL or SQLite** · **Docker Compose**
@@ -76,6 +78,24 @@ Example request body for POST and PUT
 Title, build, steps, expected and actual are nonblank strings limited to 150, 80, 4000, 2000 and 2000 characters respectively. The server takes owner_id from the authenticated user. Clients cannot set roles or ownership.
 
 Errors use `{"error":{"status":403,"message":"Only the owner can access this report"}}`. Invalid input returns 400, rejected credentials or tokens 401, another owner’s report 403, a missing report 404 and a duplicate email 409.
+
+## Project layout
+
+```text
+app/
+  __init__.py    Flask factory, error handler and database health check
+  auth.py        Accounts, profiles and token verification
+  bugs.py        Reports, validation, pagination and ownership
+  config.py      Development, testing and production settings
+  extensions.py  Shared SQLAlchemy and migration objects
+  static/        Browser interface in HTML, CSS and JavaScript
+migrations/      Alembic database revisions
+tests/           API and interface checks
+compose.yaml     Local app and PostgreSQL services
+Dockerfile       Gunicorn web image
+setup_env.py     One-time local secret generation
+smoke.py         Two-account HTTP walkthrough
+```
 
 ## Follow a request through the code
 
