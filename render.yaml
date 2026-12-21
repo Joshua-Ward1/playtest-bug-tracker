@@ -10,5 +10,7 @@ services:
         value: production
       - key: JWT_SECRET_KEY
         generateValue: true
+      - key: IDENTITY_KEY
+        generateValue: true
       - key: DATABASE_URL
         sync: false

@@ -1,7 +1,7 @@
 from flask import Blueprint, g, jsonify, request
 
 from . import db, error
-from .auth import authenticated
+from .auth import authenticated, valid_text
 
 bugs = Blueprint("bugs", __name__, url_prefix="/bugs")
 LIMITS = {"title": 150, "build": 80, "steps": 4000, "expected": 2000, "actual": 2000}
@@ -18,8 +18,9 @@ class Bug(db.Model):
     actual = db.Column(db.Text, nullable=False)
 
     def public(self):
-        return dict(id=self.id, owner_id=self.owner_id,
-                    **{key: getattr(self, key) for key in LIMITS})
+        return dict(
+            id=self.id, owner_id=self.owner_id, **{key: getattr(self, key) for key in LIMITS}
+        )
 
 
 def save(report, status):
@@ -28,7 +29,7 @@ def save(report, status):
         return error(400, "Required fields only: " + ", ".join(LIMITS))
     for key, limit in LIMITS.items():
         value = data[key]
-        if not isinstance(value, str) or not 1 <= len(value.strip()) <= limit or "\x00" in value:
+        if not valid_text(value) or not 1 <= len(value.strip()) <= limit:
             return error(400, f"{key} must contain 1 to {limit} characters")
         setattr(report, key, value.strip())
     db.session.add(report)
@@ -37,8 +38,7 @@ def save(report, status):
 
 
 def positive(value, maximum):
-    return (value.isascii() and value.isdigit() and len(value) <= 10
-            and 0 < int(value) <= maximum)
+    return value.isascii() and value.isdigit() and len(value) <= 10 and 0 < int(value) <= maximum
 
 
 @bugs.route("", methods=["GET", "POST"])
@@ -52,8 +52,12 @@ def collection():
         return error(400, "Invalid page or per_page")
     query = db.select(Bug).filter_by(owner_id=g.user.id).order_by(Bug.id.desc())
     results = db.paginate(query, page=int(page), per_page=int(size), error_out=False)
-    return jsonify(items=[item.public() for item in results.items],
-                   page=results.page, per_page=results.per_page, total=results.total)
+    return jsonify(
+        items=[item.public() for item in results.items],
+        page=results.page,
+        per_page=results.per_page,
+        total=results.total,
+    )
 
 
 @bugs.route("/<report_id>", methods=["GET", "PUT", "DELETE"])
