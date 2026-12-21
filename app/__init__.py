@@ -1,41 +1,32 @@
 import os
-from datetime import timedelta
+from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify
-from flask_migrate import Migrate
-from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 from werkzeug.exceptions import HTTPException
 
-db = SQLAlchemy()
-migrate = Migrate()
-
-
-class Config:
-    MAX_CONTENT_LENGTH = 64 * 1024
-    JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=30)
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
-
-
-class TestingConfig(Config):
-    TESTING = True
-    SQLALCHEMY_DATABASE_URI = "sqlite://"
+from .config import configs
+from .extensions import db, migrate
 
 
 def error(status, message):
     return jsonify(error={"status": status, "message": message}), status
 
 
-def create_app(config=Config):
-    load_dotenv()
+def create_app(config_name=None):
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     app = Flask(__name__)
-    uri = os.getenv("DATABASE_URL", "sqlite:///playtest.db")
-    if uri.startswith(("postgres://", "postgresql://")):
-        uri = "postgresql+psycopg://" + uri.split("://", 1)[1]
-    app.config.update(SQLALCHEMY_DATABASE_URI=uri,
-                      JWT_SECRET_KEY=os.getenv("JWT_SECRET_KEY"))
-    app.config.from_object(config)
+    name = config_name or os.getenv("APP_CONFIG", "development")
+    app.config.from_object(configs[name])
+    uri = os.getenv("DATABASE_URL")
+    if name == "production" and not uri:
+        raise RuntimeError("Set DATABASE_URL in production")
+    if uri and not app.testing:
+        if uri.startswith(("postgres://", "postgresql://")):
+            uri = "postgresql+psycopg://" + uri.split("://", 1)[1]
+        app.config["SQLALCHEMY_DATABASE_URI"] = uri
+    app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
     if len(app.config["JWT_SECRET_KEY"] or "") < 32:
         raise RuntimeError("Set JWT_SECRET_KEY to at least 32 random characters")
     db.init_app(app)
@@ -51,7 +42,7 @@ def create_app(config=Config):
         return jsonify(status="ok")
 
     from .auth import auth
-    app.register_blueprint(auth)
     from .bugs import bugs
+    app.register_blueprint(auth)
     app.register_blueprint(bugs)
     return app
