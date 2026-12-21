@@ -52,4 +52,6 @@ def create_app(config=Config):
 
     from .auth import auth
     app.register_blueprint(auth)
+    from .bugs import bugs
+    app.register_blueprint(bugs)
     return app
