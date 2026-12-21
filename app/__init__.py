@@ -3,14 +3,12 @@ from datetime import timedelta
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify
-from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 from werkzeug.exceptions import HTTPException
 
 db = SQLAlchemy()
-jwt = JWTManager()
 migrate = Migrate()
 
 
@@ -42,7 +40,6 @@ def create_app(config=Config):
         raise RuntimeError("Set JWT_SECRET_KEY to at least 32 random characters")
     db.init_app(app)
     migrate.init_app(app, db)
-    jwt.init_app(app)
 
     @app.errorhandler(HTTPException)
     def http_error(exc):
