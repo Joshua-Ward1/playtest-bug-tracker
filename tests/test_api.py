@@ -83,3 +83,11 @@ def test_pagination(client):
     assert page["total"] == 3 and [x["title"] for x in page["items"]] == ["0"]
     for path in ["/bugs/abc", "/bugs?page=0", "/bugs?per_page=101"]:
         assert client.get(path, headers=a).status_code == 400
+
+
+def test_workspace(client):
+    response = client.get("/")
+    assert response.status_code == 200 and b"Playtest" in response.data
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+    for path in ("/static/app.css", "/static/app.js"):
+        assert client.get(path).status_code == 200

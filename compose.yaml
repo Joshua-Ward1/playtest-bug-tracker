@@ -1,4 +1,4 @@
-name: be106-playtest-api
+name: playtest-bug-tracker
 services:
   db:
     image: postgres:16-alpine
