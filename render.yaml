@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: playtest-bug-tracker
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: APP_CONFIG
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
