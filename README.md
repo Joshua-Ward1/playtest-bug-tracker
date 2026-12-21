@@ -98,7 +98,8 @@ Errors use `{"error":{"status":403,"message":"Only the owner can access this rep
 
 ```text
 app/
-  __init__.py    Flask factory, error handler and database health check
+  __init__.py    Flask factory, error handler and response headers
+  main.py        Browser entry point and database health check
   auth.py        Accounts, profiles and token verification
   bugs.py        Reports, validation, pagination and ownership
   config.py      Development, testing and production settings
@@ -114,7 +115,7 @@ smoke.py         Two-account HTTP walkthrough
 
 ## Follow a request through the code
 
-1. app/__init__.py builds an app using app/config.py and binds the shared database and migration objects in app/extensions.py. The factory registers both blueprints.
+1. app/__init__.py builds an app using app/config.py and binds the shared database and migration objects in app/extensions.py. The factory registers the main, auth and bugs blueprints.
 2. app/auth.py hashes passwords with Werkzeug. The authenticated decorator checks the JWT signature and expiry, then looks up the account and stores it in Flask’s request context as g.user.
 3. app/bugs.py filters the collection by owner before pagination. For individual reports it checks the owner before returning, updating or deleting anything. A token establishes identity. The owner check determines permission.
 4. migrations/ versions the schema. tests/test_api.py checks validation, authentication, roles, pagination and isolation. smoke.py exercises a running local server.

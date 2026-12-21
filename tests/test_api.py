@@ -91,3 +91,15 @@ def test_workspace(client):
     assert "default-src 'self'" in response.headers["Content-Security-Policy"]
     for path in ("/static/app.css", "/static/app.js"):
         assert client.get(path).status_code == 200
+
+
+def test_health_outage(client, monkeypatch):
+    from sqlalchemy.exc import SQLAlchemyError
+
+    def unavailable(*args, **kwargs):
+        raise SQLAlchemyError("private details")
+
+    monkeypatch.setattr(db.session, "execute", unavailable)
+    response = client.get("/health")
+    assert response.status_code == 503
+    assert response.json == {"error": {"message": "Database unavailable", "status": 503}}

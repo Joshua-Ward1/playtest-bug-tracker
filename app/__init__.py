@@ -3,7 +3,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify
-from sqlalchemy import text
 from werkzeug.exceptions import HTTPException
 
 from .config import configs
@@ -36,10 +35,6 @@ def create_app(config_name=None):
     def http_error(exc):
         return error(exc.code, exc.description)
 
-    @app.get("/")
-    def workspace():
-        return app.send_static_file("index.html")
-
     @app.after_request
     def protect(response):
         response.headers["Content-Security-Policy"] = (
@@ -48,13 +43,10 @@ def create_app(config_name=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    @app.get("/health")
-    def health():
-        db.session.execute(text("SELECT 1"))
-        return jsonify(status="ok")
-
+    from .main import main
     from .auth import auth
     from .bugs import bugs
+    app.register_blueprint(main)
     app.register_blueprint(auth)
     app.register_blueprint(bugs)
     return app
