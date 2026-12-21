@@ -45,6 +45,21 @@ flask run --port 8061
 
 Run smoke.py in a second terminal. Stop the server with Ctrl+C. The development database lives in instance/. Tests use a separate in-memory database. Use only one server on port 8061 at a time.
 
+## Environment variables
+
+Run `python3 setup_env.py` once, or copy `.env.example` to `.env` and fill both blank values with independent random hex strings.
+
+- `JWT_SECRET_KEY` signs access tokens. Use at least 32 random characters.
+- `POSTGRES_PASSWORD` initializes the Compose database. Use hex to keep the connection URL valid.
+- `APP_CONFIG` defaults to development. The Docker image selects production.
+- `DATABASE_URL` overrides local SQLite in development and is required in production. Compose supplies it automatically. Test mode always uses in-memory SQLite.
+
+## Database migrations
+
+Run `flask db upgrade` on a fresh local clone and after pulling new migrations. Docker runs this step on startup. The migrations folder already exists, so skip `flask db init`.
+
+After changing a model locally, run `flask db migrate -m "Describe the schema change"`. Review the generated revision for data loss before applying it. Run `flask db upgrade`, then `flask db check` and the tests. Commit the revision with the model change. Back up persistent data before deploying schema changes.
+
 ## API reference
 
 Send JSON. After login pass `Authorization: Bearer <access_token>` on protected requests. Tokens expire after 30 minutes. Log in again to obtain a new one.
